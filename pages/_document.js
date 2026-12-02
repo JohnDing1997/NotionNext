@@ -54,29 +54,13 @@ class MyDocument extends Document {
           {BLOG.FONT_AWESOME && (
             <>
               {isLocalFontAwesome && (
-                <>
-                  <link
-                    rel='preload'
-                    href='/vendor/fontawesome/webfonts/fa-solid-900.woff2'
-                    as='font'
-                    type='font/woff2'
-                    crossOrigin='anonymous'
-                  />
-                  <link
-                    rel='preload'
-                    href='/vendor/fontawesome/webfonts/fa-regular-400.woff2'
-                    as='font'
-                    type='font/woff2'
-                    crossOrigin='anonymous'
-                  />
-                  <link
-                    rel='preload'
-                    href='/vendor/fontawesome/webfonts/fa-brands-400.woff2'
-                    as='font'
-                    type='font/woff2'
-                    crossOrigin='anonymous'
-                  />
-                </>
+                <link
+                  rel='preload'
+                  href='/vendor/fontawesome/webfonts/fa-solid-900.woff2'
+                  as='font'
+                  type='font/woff2'
+                  crossOrigin='anonymous'
+                />
               )}
               <style
                 dangerouslySetInnerHTML={{

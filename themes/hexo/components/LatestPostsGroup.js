@@ -44,6 +44,8 @@ const LatestPostsGroup = ({ latestPosts, siteInfo }) => {
               <LazyImage
                 alt={post?.title}
                 src={`${headerImage}`}
+                width={200}
+                height={140}
                 className='object-cover w-full h-full'
               />
             </div>

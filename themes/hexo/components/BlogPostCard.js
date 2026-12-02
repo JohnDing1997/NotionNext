@@ -43,9 +43,10 @@ const BlogPostCard = ({ index, post, showSummary, siteInfo }) => {
             <SmartLink href={post?.href}>
               <>
                 <LazyImage
-                  priority={index === 1}
                   alt={post?.title}
                   src={post?.pageCoverThumbnail}
+                  width={640}
+                  height={448}
                   className='h-56 w-full object-cover object-center group-hover:scale-110 duration-500'
                 />
               </>

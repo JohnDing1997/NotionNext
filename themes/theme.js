@@ -1,8 +1,14 @@
 import BLOG, { LAYOUT_MAPPINGS } from '@/blog.config'
+import * as HexoTheme from '@/themes/hexo'
 import getConfig from 'next/config'
 import dynamic from 'next/dynamic'
 import { useRouter } from 'next/router'
 import { getQueryParam, getQueryVariable, isBrowser } from '../lib/utils'
+
+// 静态预注册默认主题，确保 SSR 阶段同步输出完整 HTML 与 <head>/<title>，避免空壳渲染
+const STATIC_THEMES = {
+  hexo: HexoTheme
+}
 
 // 在next.config.js中扫描所有主题
 export const { THEMES = [] } = getConfig()?.publicRuntimeConfig || {}
@@ -155,6 +161,12 @@ async function resolveThemeLayout(themeName, layoutName, emptyLayout) {
  */
 export const getThemeConfig = async themeQuery => {
   const themeName = normalizeThemeName(themeQuery)
+  if (STATIC_THEMES[themeName]) {
+    const staticCfg = getThemeExport(STATIC_THEMES[themeName], 'THEME_CONFIG')
+    if (staticCfg) {
+      return staticCfg
+    }
+  }
   let cfg = await importThemeConfig(themeName)
   if (cfg) {
     return cfg
@@ -191,6 +203,12 @@ const getCurrentTheme = (router, fallbackTheme) => {
  */
 export const getBaseLayoutByTheme = theme => {
   const normalizedTheme = normalizeThemeName(theme)
+  if (STATIC_THEMES[normalizedTheme]) {
+    return (
+      getThemeExport(STATIC_THEMES[normalizedTheme], 'LayoutBase') ||
+      EmptyBaseLayout
+    )
+  }
   if (baseLayoutCache.has(normalizedTheme)) {
     return baseLayoutCache.get(normalizedTheme)
   }
@@ -222,6 +240,14 @@ export const DynamicLayout = props => {
 export const useLayoutByTheme = ({ layoutName, theme }) => {
   const router = useRouter()
   const themeQuery = getCurrentTheme(router, theme)
+  if (STATIC_THEMES[themeQuery]) {
+    scheduleFixThemeDOM(themeQuery === BLOG.THEME ? 80 : 240)
+    return (
+      getThemeExport(STATIC_THEMES[themeQuery], layoutName) ||
+      getThemeExport(STATIC_THEMES[themeQuery], 'LayoutSlug') ||
+      EmptyPageLayout
+    )
+  }
   const cacheKey = `${themeQuery}:${layoutName}`
 
   if (layoutByThemeCache.has(cacheKey)) {
